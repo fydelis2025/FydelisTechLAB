@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Meus certificados{% endblock %}
+{% block conteudo %}
+<h1>Meus certificados</h1>
+<p><button type="button" data-ouvir="conteudo">Ouvir meus certificados</button>
+<a class="botao" href="{{ url_for('fyd_badge') }}">Meu badge compartilhável</a></p>
+{% if fyd_certificados %}
+<div class="grade-modulos">
+  {% for cert in fyd_certificados %}
+  <article class="modulo-card estado-concluido">
+    <p class="olho">{{ cert.origem or 'automatico' }} · {{ cert.emitido_em|string|truncate(10, true, '') }}</p>
+    <h2>{{ fyd_modelos.get(cert.modelo_id, {}).get('titulo') or ('Certificado nível ' ~ fyd_niveis.get(cert.dificuldade_id, '')) }}</h2>
+    <p>Código <strong>{{ cert.codigo }}</strong></p>
+    <p><a class="botao" href="{{ url_for('fyd_certificado', fyd_codigo=cert.codigo) }}">Abrir certificado</a>
+    <a class="botao secundario" href="{{ url_for('fyd_badge_certificado', fyd_codigo=cert.codigo) }}">Badge Instagram/Facebook/redes</a></p>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p>Você ainda não concluiu um nível inteiro. Complete todos os exercícios de um
+nível e o certificado aparece aqui automaticamente. Enquanto isso, seu
+<a href="{{ url_for('fyd_badge') }}">badge de progresso</a> já pode ser compartilhado.</p>
+{% endif %}
+{% endblock %}

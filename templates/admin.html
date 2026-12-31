@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block titulo %}Administração{% endblock %}
+{% block conteudo %}
+<p class="olho">FydelisLab {{ fyd_versao }} · {{ fyd_total_modulos }} módulos ativos · {{ fyd_total_exercicios }} exercícios ativos</p>
+<h1>Administração do FydelisLab</h1>
+<p class="subtitulo">Crie módulos, exercícios/provas, dificuldades e modelos de certificado pelo banco, sem mexer no código. Desativar esconde do aluno sem apagar progresso.</p>
+
+<div class="admin-acoes" aria-label="Ações rápidas de administração">
+  <a class="botao grande" href="{{ url_for('fyd_admin_editar', fyd_tipo='modulos') }}">Novo módulo</a>
+  <a class="botao grande" href="{{ url_for('fyd_admin_editar', fyd_tipo='exercicios') }}">Novo exercício / prova</a>
+  <a class="botao grande" href="{{ url_for('fyd_admin_editar', fyd_tipo='modelos-certificado') }}">Novo modelo de certificado</a>
+  <a class="botao grande secundario" href="{{ url_for('fyd_admin_editar', fyd_tipo='dificuldades') }}">Nova dificuldade</a>
+  <a class="botao grande" href="{{ url_for('fyd_admin_usuarios') }}">Usuários: bloquear/remover</a>
+  <a class="botao grande" href="{{ url_for('fyd_admin_seguranca') }}">Analisar intrusão e auditoria</a>
+  <a class="botao grande secundario" href="{{ url_for('fyd_admin_editar', fyd_tipo='glossario') }}">Novo termo do glossário</a>
+</div>
+
+{% macro lista_admin(titulo, registros, tipo, campo_nome) %}
+<section class="admin-bloco" aria-labelledby="adm-{{ tipo }}">
+  <h2 id="adm-{{ tipo }}">{{ titulo }} <span class="contagem">{{ registros|length }}</span></h2>
+  <div class="grade-admin">
+  {% for r in registros %}
+    <article class="admin-card">
+      <h3>{{ r[campo_nome] }}</h3>
+      <p class="olho">ordem {{ r.ordem }} · {{ 'ativo' if r.ativo in (1, true) else 'inativo' }}
+      {% if r.trilha %} · {{ r.trilha }}{% endif %}
+      {% if r.xp %} · {{ r.xp }} XP{% endif %}
+      {% if r.criterio_tipo %} · critério: {{ r.criterio_tipo }} {{ r.criterio_percentual }}%{% endif %}</p>
+      {% if r.descricao %}<p>{{ r.descricao }}</p>{% endif %}
+      {% if r.texto %}<p>{{ r.texto }}</p>{% endif %}
+      <div class="admin-card-acoes">
+        <a class="botao" href="{{ url_for('fyd_admin_editar', fyd_tipo=tipo, fyd_id=r.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('fyd_admin_alternar', fyd_tipo=tipo, fyd_id=r.id) }}">
+          <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+          <button type="submit" class="secundario-btn">{{ 'Desativar' if r.ativo in (1, true) else 'Ativar' }}</button>
+        </form>
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
+{{ lista_admin('Módulos', fyd_modulos, 'modulos', 'titulo') }}
+{{ lista_admin('Exercícios e provas', fyd_exercicios, 'exercicios', 'titulo') }}
+{{ lista_admin('Modelos de certificado', fyd_modelos, 'modelos-certificado', 'titulo') }}
+{{ lista_admin('Dificuldades', fyd_dificuldades, 'dificuldades', 'nome') }}
+{{ lista_admin('Glossário', fyd_glossario, 'glossario', 'termo') }}
+
+<section class="admin-bloco" aria-labelledby="adm-liberar">
+  <h2 id="adm-liberar">Liberar nível como exceção</h2>
+  <p>Progressão normal é merecida: concluir obrigatórios com nota mínima.
+     Exceção só com motivo, registrada em auditoria para analisar depois.</p>
+  <form method="post" class="formulario largo" action="{{ url_for('fyd_admin_liberar_nivel') }}">
+    <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+    <label for="liberar-usuario">Aluno</label>
+    <select id="liberar-usuario" name="usuario_id" required>
+      {% for u in fyd_usuarios %}<option value="{{ u.id }}">{{ u.nome }} — {{ u.email }}</option>{% endfor %}
+    </select>
+    <label for="liberar-nivel">Nível</label>
+    <select id="liberar-nivel" name="dificuldade_id" required>
+      {% for d in fyd_dificuldades %}<option value="{{ d.id }}">{{ d.nome }}</option>{% endfor %}
+    </select>
+    <label for="liberar-motivo">Motivo da exceção (obrigatório)</label>
+    <input id="liberar-motivo" name="motivo" type="text" required maxlength="300"
+           placeholder="Ex.: aproveitamento comprovado em aula presencial">
+    <button type="submit" class="grande">Liberar com registro</button>
+  </form>
+</section>
+
+<section class="admin-bloco" aria-labelledby="adm-emitir">
+  <h2 id="adm-emitir">Emitir / reemitir certificado</h2>
+  <p>Emissão automática acontece quando o aluno cumpre o critério do modelo.
+     Emissão manual exige motivo e fica registrada como <strong>manual</strong>,
+     com quem emitiu — nada de conclusão falsificada sem rastro.</p>
+  <form method="post" class="formulario largo" action="{{ url_for('fyd_admin_emitir_certificado') }}">
+    <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+    <label for="emitir-usuario">Aluno</label>
+    <select id="emitir-usuario" name="usuario_id" required>
+      {% for u in fyd_usuarios %}<option value="{{ u.id }}">{{ u.nome }} — {{ u.email }}</option>{% endfor %}
+    </select>
+    <label for="emitir-modelo">Modelo de certificado</label>
+    <select id="emitir-modelo" name="modelo_id" required>
+      {% for m in fyd_modelos %}<option value="{{ m.id }}">{{ m.titulo }} ({{ m.criterio_tipo }}{% if m.trilha %}: {{ m.trilha }}{% endif %}, {{ m.criterio_percentual }}%)</option>{% endfor %}
+    </select>
+    <label for="emitir-motivo">Motivo da emissão manual (obrigatório)</label>
+    <input id="emitir-motivo" name="motivo_manual" type="text" required maxlength="300"
+           placeholder="Ex.: concluiu em aula presencial; prova conferida">
+    <label class="termo"><input type="checkbox" name="reemitir" value="1">
+      Reemitir se já existir (gera novo código e invalida o anterior)</label>
+    <button type="submit" class="grande">Emitir certificado registrado</button>
+  </form>
+
+  <h3>Certificados emitidos</h3>
+  {% if fyd_certificados %}
+  <div class="grade-admin">
+    {% for c in fyd_certificados %}
+    <article class="admin-card">
+      <h4>{{ fyd_modelo_nomes.get(c.modelo_id, 'Certificado') }}</h4>
+      <p>{{ fyd_nomes.get(c.usuario_id, 'Aluno') }} · código <strong>{{ c.codigo }}</strong><br>
+         Origem: <strong>{{ c.origem or 'automatico' }}</strong>
+         {% if c.motivo_manual %}· motivo: {{ c.motivo_manual }}{% endif %}
+         {% if c.emitido_por %}· por {{ c.emitido_por }}{% endif %}<br>
+         Emitido em {{ c.emitido_em|string|truncate(10, true, '') }}</p>
+      <a class="botao secundario" href="{{ url_for('fyd_verificar', codigo=c.codigo) }}">Verificar</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p>Nenhum certificado emitido ainda.</p>{% endif %}
+</section>
+
+<section class="admin-bloco" aria-labelledby="adm-json">
+  <h2 id="adm-json">Exportar e importar (JSON)</h2>
+  <p><a class="botao" href="{{ url_for('fyd_admin_exportar') }}">Exportar módulos, exercícios e modelos</a>
+  O arquivo contém respostas — guarde como material do professor.</p>
+  <form method="post" enctype="multipart/form-data" class="formulario"
+        action="{{ url_for('fyd_admin_importar') }}">
+    <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+    <label for="arquivo">Arquivo JSON para importar</label>
+    <input id="arquivo" name="arquivo" type="file" accept="application/json" required>
+    <button type="submit">Importar</button>
+  </form>
+</section>
+{% endblock %}

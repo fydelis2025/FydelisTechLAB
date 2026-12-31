@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Criar conta{% endblock %}
+{% block conteudo %}
+<h1>Criar conta no FydelisLab</h1>
+<p>Seu nome aparece no certificado. Use um e-mail seu e uma senha com pelo
+menos 8 caracteres.</p>
+<form method="post" class="formulario">
+  <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+  <label for="nome">Nome completo</label>
+  <input id="nome" name="nome" type="text" required maxlength="80" autocomplete="name">
+  <label for="email">E-mail</label>
+  <input id="email" name="email" type="email" required autocomplete="email">
+  <label for="senha">Senha (mínimo 8 caracteres)</label>
+  <input id="senha" name="senha" type="password" required minlength="8" autocomplete="new-password">
+  <label class="termo"><input type="checkbox" name="aceite" value="1" required>
+  Entendi e aceito: o FydelisLab é ensino para fins de estudo, defesa e
+  compreensão de segurança. Não é ensino para hackear. É proibido usar o
+  conhecimento para acesso não autorizado ou dano a terceiros; consentimento
+  sempre, somente laboratório simulado e sistemas próprios/autorizados.</label>
+  <button type="submit" class="grande">Criar conta e começar</button>
+</form>
+{% endblock %}

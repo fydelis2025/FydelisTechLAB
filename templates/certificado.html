@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Certificado{% endblock %}
+{% block conteudo %}
+<article class="certificado" style="--cert-cor:{{ fyd_modelo.cor or '#39ff8e' }}" aria-labelledby="titulo-cert">
+  <img src="{{ url_for('static', filename='logo-fydelis.png') }}"
+       alt="Logo do FydelisTechOS" width="140" height="140">
+  <h1 id="titulo-cert">{{ fyd_modelo.titulo or 'Certificado de conclusão' }}</h1>
+  <p>Este certificado é concedido a</p>
+  <p class="cert-nome">{{ fyd_usuario.nome }}</p>
+  <p>{{ fyd_modelo.texto or 'Por completar com êxito o treinamento no FydelisLab.' }}</p>
+  <p>Nível/trilha: <strong>{{ fyd_nivel|upper }}</strong></p>
+  <p class="cert-reconhecimento">Reconhecimento por habilidades em Ethical
+     Hacking e Cybersecurity Defense.</p>
+  <p class="cert-nivel">Nível {{ fyd_nivel }}</p>
+  <p>Nota <strong>{{ fyd_dados.nota|fyd_nota }} / 10</strong> ·
+  {{ fyd_dados.xp }} XP</p>
+  <p>Emitido em {{ fyd_data }} · Código de verificação:
+     <strong>{{ fyd_cert.codigo }}</strong></p>
+  <p>Confira em <a href="{{ url_for('fyd_verificar', codigo=fyd_cert.codigo) }}">
+     {{ url_for('fyd_verificar', codigo=fyd_cert.codigo, _external=True) }}</a></p>
+  <p>Formação para fins de estudo, defesa e compreensão de segurança.
+     Origem: {{ fyd_cert.origem or 'automatico' }}{% if fyd_cert.motivo_manual %} · emissão manual registrada{% endif %}.</p>
+  <p class="cert-assinatura">Adiel Santos Fontes — FydelisTechOS / FydelisLab</p>
+</article>
+<p class="nao-imprimir">
+  <button type="button" id="imprimir">Imprimir / salvar em PDF</button>
+  <button type="button" data-ouvir="conteudo">Ouvir certificado</button>
+  <a class="botao grande" href="{{ url_for('fyd_badge_certificado', fyd_codigo=fyd_cert.codigo) }}">Badge para compartilhar nas redes</a>
+</p>
+{% endblock %}

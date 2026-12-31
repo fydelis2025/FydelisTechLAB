@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Análise de segurança{% endblock %}
+{% block conteudo %}
+<p class="olho">Administração · análise de intrusão</p>
+<h1>Segurança e auditoria</h1>
+<p class="subtitulo">Tentativas de login, bloqueios, cadastros, respostas repetidas,
+ações admin e alterações. Sem senha, hash, chave ou resposta correta aqui.</p>
+<p><button type="button" data-ouvir="conteudo">Ouvir análise de segurança</button>
+<a class="botao" href="{{ url_for('fyd_admin_seguranca_exportar', formato='csv') }}">Exportar CSV</a>
+<a class="botao secundario" href="{{ url_for('fyd_admin_seguranca_exportar', formato='json') }}">Exportar JSON</a></p>
+{% for alerta in fyd_alertas %}<p class="mensagem erro" role="alert">Alerta: {{ alerta }}. Considere bloquear e orientar o aluno.</p>{% endfor %}
+<form class="filtros" method="get" aria-label="Filtrar eventos de segurança">
+  <div><label for="seg-q">Buscar usuário, IP ou detalhe</label>
+  <input id="seg-q" name="q" type="search" value="{{ fyd_busca }}"></div>
+  <div><label for="seg-tipo">Tipo de evento</label>
+  <select id="seg-tipo" name="tipo"><option value="">Todos</option>
+  {% for t in fyd_tipos %}<option value="{{ t }}" {% if fyd_tipo_sel == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select></div>
+  <div><label for="seg-dias">Período (dias)</label>
+  <input id="seg-dias" name="dias" type="number" min="1" max="365" value="{{ fyd_dias }}"></div>
+  <button type="submit">Filtrar</button>
+  <a class="botao secundario" href="{{ url_for('fyd_admin_seguranca') }}">Limpar</a>
+</form>
+<section aria-labelledby="eventos-titulo">
+<h2 id="eventos-titulo">Eventos ({{ fyd_eventos|length }})</h2>
+<div class="tabela-wrap"><table class="tabela">
+<thead><tr><th scope="col">Quando</th><th scope="col">Tipo</th><th scope="col">Usuário/e-mail</th>
+<th scope="col">IP</th><th scope="col">Navegador</th><th scope="col">Detalhe</th></tr></thead>
+<tbody>
+{% for e in fyd_eventos %}
+<tr><td>{{ e.criado_em }}</td><td>{{ e.tipo }}</td><td>{{ e.email }}</td>
+<td>{{ e.ip }}</td><td>{{ e.user_agent }}</td><td>{{ e.detalhe }}</td></tr>
+{% else %}<tr><td colspan="6">Sem eventos no filtro.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+<section aria-labelledby="auditoria-titulo">
+<h2 id="auditoria-titulo">Auditoria de ações admin</h2>
+<div class="tabela-wrap"><table class="tabela">
+<thead><tr><th scope="col">Quando</th><th scope="col">Admin</th><th scope="col">Ação</th>
+<th scope="col">Alvo</th><th scope="col">Motivo</th><th scope="col">Detalhe</th></tr></thead>
+<tbody>
+{% for a in fyd_auditoria %}
+<tr><td>{{ a.criado_em }}</td><td>{{ a.admin_email }}</td><td>{{ a.acao }}</td>
+<td>{{ a.alvo_tipo }} {{ a.alvo_id }}</td><td>{{ a.motivo }}</td><td>{{ a.detalhe }}</td></tr>
+{% else %}<tr><td colspan="6">Sem ações registradas.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+<p><a href="{{ url_for('fyd_admin') }}">Voltar à administração</a></p>
+{% endblock %}

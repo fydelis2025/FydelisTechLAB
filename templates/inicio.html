@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block titulo %}Aprenda segurança de verdade{% endblock %}
+{% block conteudo %}
+<section class="hero" aria-labelledby="titulo-hero">
+  <img class="hero-logo" src="{{ url_for('static', filename='logo-fydelis.png') }}"
+       alt="Logo do FydelisTechOS" width="180" height="180">
+  <h1 id="titulo-hero">FydelisLab: formação em pentest autorizado, fazendo no laboratório.</h1>
+  <p class="hero-texto">Para hackers éticos e para quem está começando agora —
+  inclusive quem ainda é chamado de “lamer” por aí. Aqui ninguém é debochado
+  por não saber: todo hacker já foi iniciante. Você pratica em terminal
+  simulado — fydelterm no Linux, PowerShell no Windows —, entende como o risco
+  funciona, em alto nível, para construir a defesa e sai com conhecimento
+  concreto de Linux, Windows, redes, AD DS, Office, programação Assembly/C/C++ e método de pentest autorizado: escopo, evidência, relatório, correção e reteste.</p>
+  <p class="hero-acoes">
+    {% if fyd_usuario %}
+    <a class="botao grande" href="{{ url_for('fyd_painel') }}">Continuar de onde parei</a>
+    {% else %}
+    <a class="botao grande" href="{{ url_for('fyd_cadastro') }}">Começar agora — criar conta</a>
+    <a class="botao grande secundario" href="{{ url_for('fyd_login') }}">Já tenho conta</a>
+    {% endif %}
+    <button type="button" class="grande" data-ouvir="conteudo">Ouvir esta apresentação</button>
+  </p>
+  <p class="hero-stats"><strong>{{ fyd_total_modulos }} módulos</strong> · <strong>{{ fyd_total_exercicios }} exercícios</strong> · FydelisLab {{ fyd_versao }}</p>
+  <p class="hero-etica"><strong>Regra da casa:</strong> isto é ensino para fins de estudo, defesa e compreensão de segurança — não é ensino para hackear, invadir ou prejudicar terceiros. Laboratório simulado,
+  somente sistemas seus ou com autorização. Aprender para proteger — nunca
+  para atacar terceiros.</p>
+</section>
+
+<section aria-labelledby="por-onde-comecar">
+  <h2 id="por-onde-comecar">Por onde começar</h2>
+  <ol class="passos">
+    <li><strong>Nunca mexeu em terminal?</strong> Comece pelo Básico: Linux e
+    permissões no fydelterm e Redes básico (IP, gateway, DNS, ping).</li>
+    <li><strong>Quer trabalho de suporte?</strong> Windows/PowerShell, Office e
+    Fundamentos de hardware andam juntos com o básico.</li>
+    <li><strong>Já sabe o básico?</strong> Intermediário: portas, logs,
+    detectar intruso, AD DS e macros defensivas.</li>
+    <li><strong>Quer o topo?</strong> Avançado: MikroTik, Fortinet, SOC,
+    resposta a incidente e auditoria.</li>
+  </ol>
+  <p>Não sabe uma palavra? O <a href="{{ url_for('fyd_glossario') }}">glossário
+  pesquisável</a> explica em linguagem simples.</p>
+</section>
+
+<section aria-labelledby="niveis-separados">
+  <h2 id="niveis-separados">Básico, Intermediário e Avançado — separados</h2>
+  <p>Só avança quem conclui e merece: o próximo nível abre ao terminar os exercícios obrigatórios do nível atual com a nota mínima. Módulo futuro não aparece antes da hora.</p>
+  <div class="cartoes">
+  {% for secao in fyd_secoes_nivel %}
+    <article class="cartao" id="inicio-nivel-{{ secao.dificuldade.ordem }}">
+      <p class="olho">Nível {{ secao.dificuldade.ordem }} de 3</p>
+      <h3>{{ secao.dificuldade.nome }}</h3>
+      <p>{{ secao.dificuldade.descricao }}</p>
+      <p><strong>{{ secao.modulos|length }} módulos · {{ secao.total_exercicios }} exercícios</strong> · certificado e badge próprios</p>
+      {% if secao.dificuldade.ordem == 1 %}<p>Começa aqui: {% for m in secao.modulos[:4] %}{{ m.titulo }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+      {% else %}<p>Abre ao concluir o nível anterior com a nota mínima.</p>{% endif %}
+      <button type="button" data-ouvir="inicio-nivel-{{ secao.dificuldade.ordem }}">Ouvir nível {{ secao.dificuldade.nome }}</button>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="trilhas">
+  <h2 id="trilhas">Mapa completo das trilhas</h2>
+  <div class="cartoes">
+    <article class="cartao"><h3>Linux — fydelterm</h3>
+      <p>Arquivos, permissões sem 777, usuários, processos, logs, detectar
+      intruso, firewall e resposta. Básico ao avançado.</p></article>
+    <article class="cartao"><h3>Windows — PowerShell</h3>
+      <p>Usuários, serviços, Event Viewer, Defender, firewall e rede com
+      comandos PowerShell simulados.</p></article>
+    <article class="cartao"><h3>Redes</h3>
+      <p>Básico: IP, máscara, gateway, DNS, ping/traceroute. Intermediário:
+      portas, ARP, DHCP/DNS, UFW. Avançado: tráfego, conexões estranhas,
+      segmentação, VPN e SSH seguro.</p></article>
+    <article class="cartao"><h3>AD DS — controlador de domínio</h3>
+      <p>Usuários, grupos, computadores, OU, GPO, contas privilegiadas, logs
+      de logon, backup e recuperação.</p></article>
+    <article class="cartao"><h3>Office e Macros</h3>
+      <p>Word, Excel e PowerPoint para trabalho real; macro legítima e defesa
+      contra documento suspeito.</p></article>
+    <article class="cartao"><h3>MikroTik e Fortinet — avançado</h3>
+      <p>RouterOS e FortiGate simulados: interfaces, DHCP/DNS, firewall/NAT,
+      VPN, logs, backup, hardening e resposta.</p></article>
+    <article class="cartao"><h3>Fundamentos e suporte</h3>
+      <p>Hardware, virtualização e laboratório seguro, backup 3-2-1, MFA,
+      ética, LGPD e carreira.</p></article>
+    <article class="cartao"><h3>Programação — Assembly, C e C++</h3>
+      <p>Lógica, variáveis, laços e funções no básico; ponteiros, estruturas e depuração no intermediário; memória, pilha, disassembler e código seguro no avançado.</p></article>
+    <article class="cartao"><h3>Pentest autorizado — método</h3>
+      <p>Escopo, autorização escrita, regras de engajamento, evidência mínima sem dano, relatório, correção e reteste. Sem consentimento, não é pentest.</p></article>
+    <article class="cartao"><h3>Dados, Python e SOC</h3>
+      <p>SQL defensivo, Python para automação defensiva, segurança web,
+      nuvem/identidade, forense introdutória e resposta a incidentes.</p></article>
+  </div>
+  <p>Novos módulos e dificuldades entram pelo banco de dados, sem parar o
+  laboratório: a trilha cresce com você.</p>
+</section>
+
+<section aria-labelledby="como-funciona">
+  <h2 id="como-funciona">Como funciona</h2>
+  <ol class="passos">
+    <li><strong>Um exercício por vez</strong>, em terminal simulado — nenhum
+    comando roda de verdade no servidor.</li>
+    <li><strong>Saída simulada, dica e explicação</strong> em linguagem simples,
+    com a defesa por trás de cada tema.</li>
+    <li><strong>Nota de desempenho, XP e progresso separados</strong> salvos na sua conta, com retomada
+    de onde parou e revisão dos exercícios errados.</li>
+    <li><strong>Certificado e badge compartilhável</strong> ao concluir cada
+    nível, com logo FydelisTechOS e código de verificação pública. É o
+    certificado do laboratório — não prometemos emprego nem certificação
+    oficial externa.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="acessibilidade-titulo">
+  <h2 id="acessibilidade-titulo">Quem tem deficiência visual também estuda aqui</h2>
+  <p>Áudio em português lê apresentação, enunciado, saída do terminal, dica,
+  feedback, nota e explicação, com pausar, repetir, parar e velocidade
+  ajustável. Navegação completa por teclado, leitor de tela, contraste forte,
+  botões grandes e fonte ampliável.</p>
+  <p><button type="button" data-ouvir="conteudo">Ouvir a página inteira</button></p>
+</section>
+
+<section class="chamada-final" aria-labelledby="comecar">
+  <h2 id="comecar">Do curioso ao defensor</h2>
+  <p>Se você chegou aqui querendo entender como as coisas funcionam por dentro,
+  você já tem o principal: curiosidade. O resto é prática guiada, um passo de
+  cada vez.</p>
+  <p>{% if fyd_usuario %}
+    <a class="botao grande" href="{{ url_for('fyd_painel') }}">Voltar ao meu painel</a>
+    {% else %}
+    <a class="botao grande" href="{{ url_for('fyd_cadastro') }}">Entrar no laboratório</a>
+    {% endif %}</p>
+</section>
+{% endblock %}

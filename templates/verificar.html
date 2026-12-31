@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Verificar certificado{% endblock %}
+{% block conteudo %}
+<h1>Verificar certificado FydelisLab</h1>
+<form method="post" class="formulario">
+  <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+  <label for="codigo">Código do certificado (ex.: FYD-1A2B3C4D)</label>
+  <input id="codigo" name="codigo" type="text" required maxlength="20"
+         autocomplete="off" autocapitalize="characters">
+  <button type="submit" class="grande">Verificar</button>
+</form>
+{% if fyd_resultado %}
+<section aria-live="polite" class="feedback {{ 'certo' if fyd_resultado.valido else 'errado' }}">
+  {% if fyd_resultado.valido %}
+  <h2>Certificado válido</h2>
+  <p><strong>{{ fyd_resultado.titulo }}</strong></p>
+  <p>{{ fyd_resultado.nome }} concluiu {{ fyd_resultado.nivel }}
+     no FydelisLab em {{ fyd_resultado.emitido_em }}.
+     Código {{ fyd_resultado.codigo }} · origem {{ fyd_resultado.origem }}.</p>
+  {% else %}
+  <h2>{{ 'Certificado revogado' if fyd_resultado.revogado else 'Código não encontrado' }}</h2>
+  <p>{{ 'Este certificado foi revogado e não é mais válido.' if fyd_resultado.revogado else 'Não existe certificado com o código ' ~ fyd_resultado.codigo ~ '.' }}</p>
+  {% endif %}
+  <p><button type="button" data-ouvir="conteudo">Ouvir resultado</button></p>
+</section>
+{% endif %}
+{% endblock %}

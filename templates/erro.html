@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Algo não deu certo{% endblock %}
+{% block conteudo %}
+<h1>Algo não deu certo</h1>
+<p role="alert">{{ fyd_mensagem }}</p>
+<p><a href="{{ url_for('fyd_inicio') }}">Voltar ao início</a></p>
+{% endblock %}

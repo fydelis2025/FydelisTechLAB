@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Usuários{% endblock %}
+{% block conteudo %}
+<p class="olho">Administração · controle de usuários</p>
+<h1>Usuários do FydelisLab</h1>
+<p class="subtitulo">Veja nota, XP, progresso e certificados. Bloquear encerra as sessões na hora.</p>
+<form class="filtros" method="get" aria-label="Buscar usuários">
+  <div><label for="busca-usuario">Buscar por nome ou e-mail</label>
+  <input id="busca-usuario" name="q" type="search" value="{{ fyd_busca }}"></div>
+  <div><label for="status-usuario">Status</label>
+  <select id="status-usuario" name="status">
+    <option value="">Todos</option>
+    {% for st in ['ativo','bloqueado','removido'] %}
+    <option value="{{ st }}" {% if fyd_status_sel == st %}selected{% endif %}>{{ st }}</option>
+    {% endfor %}
+  </select></div>
+  <button type="submit">Filtrar</button>
+  <a class="botao secundario" href="{{ url_for('fyd_admin_usuarios') }}">Limpar</a>
+  <button type="button" data-ouvir="conteudo">Ouvir usuários</button>
+</form>
+<div class="grade-admin">
+{% for item in fyd_lista %}
+  <article class="admin-card">
+    <p class="olho">{{ item.usuario.papel }} · {{ item.usuario.status or 'ativo' }}</p>
+    <h2>{{ item.usuario.nome }}</h2>
+    <p>{{ item.usuario.email }}<br>
+       Nota <strong>{{ item.resumo.nota|fyd_nota }}/10</strong> ·
+       {{ item.resumo.xp_total }} XP ·
+       {{ item.resumo.concluidos }}/{{ item.resumo.total }} exercícios ·
+       {{ item.certificados|length }} certificado(s)</p>
+    <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="{{ item.resumo.percentual }}"
+         aria-label="Progresso de {{ item.usuario.nome }}: {{ item.resumo.percentual }} por cento">
+      <span style="width:{{ item.resumo.percentual }}%"></span></div>
+    <a class="botao" href="{{ url_for('fyd_admin_usuario', fyd_usuario_id=item.usuario.id) }}">Gerenciar usuário</a>
+  </article>
+{% else %}<p class="vazio">Nenhum usuário bate com a busca.</p>{% endfor %}
+</div>
+<p><a href="{{ url_for('fyd_admin') }}">Voltar à administração</a></p>
+{% endblock %}

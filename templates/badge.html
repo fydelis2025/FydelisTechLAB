@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}Badge {{ fyd_dados.nivel }}{% endblock %}
+{% block meta_extra %}
+<meta name="description" content="{{ fyd_dados.nome }} — {{ fyd_dados.conquista }} no FydelisLab (nível {{ fyd_dados.nivel }}, nota {{ fyd_dados.nota|fyd_nota }}, {{ fyd_dados.xp }} XP). Estudo e defesa, FydelisTechOS.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FydelisLab — FydelisTechOS">
+<meta property="og:title" content="{{ fyd_dados.nome }} conquistou no FydelisLab">
+<meta property="og:description" content="{{ fyd_dados.conquista }} · Nível {{ fyd_dados.nivel }} · Nota {{ fyd_dados.nota|fyd_nota }} · {{ fyd_dados.xp }} XP. Aprender para proteger.">
+<meta property="og:url" content="{{ fyd_url_publica }}">
+<meta property="og:image" content="{{ fyd_url_imagem }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ fyd_dados.nome }} conquistou no FydelisLab">
+<meta name="twitter:description" content="{{ fyd_dados.conquista }} · Nível {{ fyd_dados.nivel }} · Nota {{ fyd_dados.nota|fyd_nota }} · {{ fyd_dados.xp }} XP">
+<meta name="twitter:image" content="{{ fyd_url_imagem }}">
+{% endblock %}
+{% block conteudo %}
+<section aria-labelledby="badge-titulo">
+  <h1 id="badge-titulo">Badge compartilhável — {{ fyd_dados.conquista }}</h1>
+  <p><strong>{{ fyd_dados.nome }}</strong> · Nível {{ fyd_dados.nivel }} ·
+  Nota <strong>{{ fyd_dados.nota|fyd_nota }} / 10</strong> ·
+  {{ fyd_dados.xp }} XP · {{ fyd_dados.data }}
+  {% if fyd_dados.codigo %}· Código de verificação:
+  <strong>{{ fyd_dados.codigo }}</strong>{% endif %}</p>
+  {% if fyd_dados.tipo == 'progresso' %}
+  <p class="aviso-conduta">Este é um <strong>badge de progresso</strong>, não é
+  certificado. O certificado com código sai ao concluir todos os exercícios
+  de um nível.</p>
+  {% endif %}
+  <p><img class="badge-preview" src="{{ fyd_prefixo_download }}/quadrado.png"
+    alt="Badge FydelisLab de {{ fyd_dados.nome }}, nível {{ fyd_dados.nivel }}, nota {{ fyd_dados.nota|fyd_nota }}, {{ fyd_dados.xp }} XP"
+    width="540" height="540"></p>
+  <p>
+    <button type="button" data-ouvir="conteudo">Ouvir meu badge e minha nota</button>
+    <button type="button" class="grande" data-compartilhar
+      data-titulo="Minha conquista no FydelisLab"
+      data-texto="{{ fyd_legenda }}" data-url="{{ fyd_url_publica }}">
+      Compartilhar (celular)</button>
+  </p>
+  <p id="compartilhar-aviso" role="status" aria-live="polite"></p>
+  <h2>Baixar a imagem do badge</h2>
+  <ul class="exercicios">
+    <li><a class="botao" href="{{ fyd_prefixo_download }}/quadrado.png?baixar=1" download>Quadrado 1080×1080 — Instagram/Facebook</a></li>
+    <li><a class="botao" href="{{ fyd_prefixo_download }}/story.png?baixar=1" download>Story 1080×1920 — Instagram/Facebook Stories</a></li>
+    <li><a class="botao" href="{{ fyd_prefixo_download }}/link.png?baixar=1" download>Link 1200×630 — prévia ao compartilhar</a></li>
+  </ul>
+  <p><strong>Instagram:</strong> ele não aceita postar direto por link da web.
+  Baixe a imagem quadrada ou story, poste pelo aplicativo e cole a legenda pronta abaixo.</p>
+  <h2>Legenda pronta com hashtags</h2>
+  <label for="legenda-badge">Legenda para copiar e colar na rede social</label>
+  <textarea id="legenda-badge" rows="5" readonly>{{ fyd_legenda }}</textarea>
+  <p><button type="button" data-copiar="legenda-badge">Copiar legenda</button></p>
+  <h2>Compartilhar o link da conquista</h2>
+  <p>
+    <a class="botao" href="{{ fyd_links.facebook }}" target="_blank" rel="noopener">Facebook</a>
+    <a class="botao" href="{{ fyd_links.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="botao" href="{{ fyd_links.x }}" target="_blank" rel="noopener">X</a>
+    <a class="botao" href="{{ fyd_links.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+  </p>
+  <p>Link público: <a href="{{ fyd_url_publica }}">{{ fyd_url_publica }}</a></p>
+  <p>Ensino para fins de estudo, defesa e compreensão de segurança — não é
+  ensino para hackear. Aprender para proteger.</p>
+</section>
+{% endblock %}

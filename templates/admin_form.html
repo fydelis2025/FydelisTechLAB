@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titulo %}Editar {{ fyd_tipo }}{% endblock %}
+{% block conteudo %}
+<p class="olho">Administração · FydelisLab {{ fyd_versao }}</p>
+<h1>{{ 'Editar' if fyd_registro.get('id') else 'Novo' }} — {{ fyd_tipo.replace('-', ' ') }}</h1>
+{% if fyd_tipo == 'modelos-certificado' %}
+<p class="subtitulo">Modelo de certificado por nível ou trilha. Critério <strong>nivel</strong>:
+todos os exercícios ativos da dificuldade. Critério <strong>trilha</strong>: todos os
+exercícios ativos dos módulos com essa trilha. Percentual é a parte mínima concluída.</p>
+{% elif fyd_tipo == 'exercicios' %}
+<p class="subtitulo">Exercício/prova claro: objetivo em uma frase, situação, passo único e formato.
+Escolha fydelterm (Linux), PowerShell (Windows/AD DS), MikroTik, Fortinet,
+disassembler (Assembly/C/C++) ou enunciado comum. Vídeo opcional do YouTube/Vimeo
+ou arquivo .mp4/.webm, sempre com transcrição. A resposta é conferida no servidor
+e nunca executada; nunca coloque a resposta no objetivo, na dica ou no código.</p>
+{% endif %}
+<form method="post" class="formulario">
+  <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+  {% for campo in fyd_campos %}
+    <label for="campo-{{ campo }}">{{ campo.replace('_', ' ') }}</label>
+    {% if campo == 'dificuldade_id' %}
+      <select id="campo-{{ campo }}" name="{{ campo }}" {% if fyd_tipo != 'modelos-certificado' %}required{% endif %}>
+        {% if fyd_tipo == 'modelos-certificado' %}<option value="">Sem nível (certificado de trilha)</option>{% endif %}
+        {% for d in fyd_dificuldades %}
+        <option value="{{ d.id }}" {% if fyd_registro.get(campo) == d.id %}selected{% endif %}>{{ d.nome }}</option>
+        {% endfor %}
+      </select>
+    {% elif campo == 'modulo_id' %}
+      <select id="campo-{{ campo }}" name="{{ campo }}" required>
+        {% for m in fyd_modulos %}
+        <option value="{{ m.id }}" {% if fyd_registro.get(campo) == m.id %}selected{% endif %}>{{ m.titulo }}</option>
+        {% endfor %}
+      </select>
+    {% elif campo in ('ativo', 'obrigatorio') %}
+      <select id="campo-{{ campo }}" name="{{ campo }}">
+        <option value="1" {% if fyd_registro.get(campo, 1) in (1, true) %}selected{% endif %}>ativo</option>
+        <option value="0" {% if fyd_registro.get(campo, 1) in (0, false) %}selected{% endif %}>inativo</option>
+      </select>
+    {% elif campo == 'terminal_tipo' %}
+      <select id="campo-{{ campo }}" name="{{ campo }}">
+        {% for valor, rotulo in [('fydelterm','fydelterm (Linux)'), ('powershell','PowerShell (Windows/AD DS)'), ('mikrotik','MikroTik RouterOS'), ('fortinet','Fortinet FortiGate'), ('disassembler','Disassembler (Assembly/C/C++)'), ('comum','Enunciado comum (Office/conceito)')] %}
+        <option value="{{ valor }}" {% if fyd_registro.get(campo, 'fydelterm') == valor %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    {% elif campo == 'criterio_tipo' %}
+      <select id="campo-{{ campo }}" name="{{ campo }}">
+        <option value="nivel" {% if fyd_registro.get(campo, 'nivel') == 'nivel' %}selected{% endif %}>nível/dificuldade</option>
+        <option value="trilha" {% if fyd_registro.get(campo) == 'trilha' %}selected{% endif %}>trilha</option>
+      </select>
+    {% elif campo == 'cor' %}
+      <input id="campo-{{ campo }}" name="{{ campo }}" type="color" value="{{ fyd_registro.get(campo, '#39ff8e') }}">
+      <small>Cor de destaque dentro da identidade FydelisTechOS.</small>
+    {% elif campo in ('descricao', 'enunciado', 'objetivo', 'situacao', 'passo', 'dica', 'explicacao', 'alternativas', 'saida_simulada', 'texto', 'video_descricao', 'video_transcricao', 'codigo_trecho') %}
+      <textarea id="campo-{{ campo }}" name="{{ campo }}" rows="4">{{ fyd_registro.get(campo, '') }}</textarea>
+      {% if campo == 'alternativas' %}<small>Uma resposta alternativa aceita por linha.</small>{% endif %}
+      {% if campo == 'saida_simulada' %}<small>Saída que o terminal simulado mostra quando o aluno acerta. Nada é executado de verdade.</small>{% endif %}
+      {% if campo == 'video_transcricao' %}<small>Transcrição/resumo do vídeo para deficiência visual e leitura de tela.</small>{% endif %}
+      {% if campo == 'codigo_trecho' %}<small>Trecho curto para decifrar (Assembly/C/C++). Sem malware real e sem a resposta escondida.</small>{% endif %}
+    {% elif campo in ('ordem', 'xp', 'criterio_percentual', 'nota_minima') %}
+      <input id="campo-{{ campo }}" name="{{ campo }}" type="number" min="0" step="0.1"
+             value="{{ fyd_registro.get(campo, 1) }}">
+    {% else %}
+      <input id="campo-{{ campo }}" name="{{ campo }}" type="text" maxlength="2000"
+             value="{{ fyd_registro.get(campo, '') }}">
+    {% endif %}
+  {% endfor %}
+  <button type="submit" class="grande">Salvar</button>
+</form>
+<p><a href="{{ url_for('fyd_admin') }}">Voltar à administração</a></p>
+{% endblock %}

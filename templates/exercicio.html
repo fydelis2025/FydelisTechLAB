@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block titulo %}{{ fyd_ex.titulo }}{% endblock %}
+{% block conteudo %}
+<p class="olho">{% if fyd_card %}{{ fyd_card.nivel }} · {{ fyd_card.modulo.trilha or 'Geral' }} · {{ fyd_card.modulo.titulo }} · {{ fyd_card.concluidos }}/{{ fyd_card.total }} do módulo{% endif %}</p>
+<h1 class="prova-titulo">{{ fyd_ex.titulo }}</h1>
+
+<section class="missao" id="enunciado" aria-labelledby="missao-titulo">
+  <h2 id="missao-titulo">O que você vai fazer</h2>
+  <p class="missao-objetivo">{{ fyd_ex.objetivo or fyd_ex.enunciado }}</p>
+  {% if fyd_ex.situacao %}<p><strong>Situação:</strong> {{ fyd_ex.situacao }}</p>{% endif %}
+  <p><strong>Seu passo:</strong> {{ fyd_ex.passo }}</p>
+  {% if fyd_ex.formato_exemplo %}<p class="formato-exemplo">{{ fyd_ex.formato_exemplo }}</p>{% endif %}
+  <p class="missao-meta">Vale <strong>{{ fyd_ex.xp }} XP</strong> · Nota de desempenho {{ fyd_resumo.nota|fyd_nota }}/10 · Progresso {{ fyd_resumo.concluidos }}/{{ fyd_resumo.total }} ({{ fyd_resumo.percentual }}%){% if fyd_concluido %} · <strong class="feito">já concluído</strong>{% endif %}</p>
+  <p>
+    <button type="button" data-ouvir="enunciado">Ouvir objetivo e passo</button>
+    <button type="button" data-ouvir="dica">Ouvir dica</button>
+    <button type="button" data-ouvir="terminal">Ouvir terminal e saída</button>
+  </p>
+</section>
+
+{% if fyd_feedback and fyd_feedback.acertou %}
+<section class="celebracao" id="feedback" aria-live="assertive" aria-labelledby="celebracao-titulo">
+  <div class="confetes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <p class="celebracao-selo">Exercício concluído</p>
+  <h2 id="celebracao-titulo">{{ fyd_feedback.texto }}</h2>
+  <p class="celebracao-xp">{% if fyd_feedback.xp_ganho %}+{{ fyd_feedback.xp_ganho }} XP contabilizados{% else %}XP já estava contabilizado{% endif %} · Total {{ fyd_resumo.xp_total }} XP</p>
+  <p>Nota de desempenho: <strong>{{ fyd_resumo.nota|fyd_nota }}/10</strong> · Progresso: <strong>{{ fyd_resumo.concluidos }}/{{ fyd_resumo.total }} exercícios ({{ fyd_resumo.percentual }}%)</strong></p>
+  {% if fyd_feedback.explicacao %}<p><strong>O que você aprendeu:</strong> {{ fyd_feedback.explicacao }}</p>{% endif %}
+  <p>
+    {% if fyd_proximo %}
+    <a class="botao grande" href="{{ url_for('fyd_exercicio', fyd_exercicio_id=fyd_proximo.exercicio.id) }}">Próximo exercício: {{ fyd_proximo.exercicio.titulo }}</a>
+    {% else %}
+    <a class="botao grande" href="{{ url_for('fyd_certificados') }}">Ver certificado e badge</a>
+    {% endif %}
+    <a class="botao grande secundario" href="{{ url_for('fyd_painel') }}">Voltar ao painel</a>
+    <button type="button" data-ouvir="feedback">Ouvir parabéns e explicação</button>
+  </p>
+</section>
+{% elif fyd_feedback %}
+<section class="feedback {{ 'errado' if fyd_feedback.acertou is not none else 'aviso' }}" id="feedback" aria-live="assertive">
+  <h2>{{ fyd_feedback.texto }}</h2>
+  <p>Sem castigo: leia a dica, ajuste uma coisa de cada vez e tente de novo. Seu XP e seu progresso continuam salvos.</p>
+  <p><button type="button" data-ouvir="feedback">Ouvir resultado</button></p>
+</section>
+{% endif %}
+
+<section class="janela-terminal terminal-{{ fyd_terminal_tipo }}" id="terminal" aria-labelledby="terminal-titulo">
+  <div class="terminal-barra">
+    <img src="{{ url_for('static', filename='logo-fydelis.png') }}" alt="" width="28" height="28">
+    <h2 id="terminal-titulo">{{ fyd_terminal.nome }}</h2>
+    <span class="terminal-selo">já aberto · simulado — nada roda de verdade</span>
+  </div>
+  {% if fyd_ex.codigo_trecho %}
+  <div class="codigo-trecho" aria-label="Trecho de código para decifrar">
+    <p><strong>Trecho para decifrar</strong> — leia linha por linha:</p>
+    <pre>{{ fyd_ex.codigo_trecho }}</pre>
+  </div>
+  {% endif %}
+  <div class="terminal-historico" role="log" aria-live="polite" aria-label="Histórico do terminal simulado" tabindex="0">
+    <p class="terminal-boasvindas">Missão: {{ fyd_ex.objetivo or fyd_ex.enunciado }} Digite <strong>help</strong> para dica, <strong>clear</strong> para limpar.</p>
+    {% for item in fyd_historico %}
+    <p class="terminal-linha"><span class="prompt">{{ fyd_terminal.prompt }}</span> <span class="terminal-comando">{{ item.comando }}</span></p>
+    <pre class="terminal-saida {{ 'saida-certa' if item.certo else 'saida-erro' if item.certo is not none else '' }}">{{ item.saida }}</pre>
+    {% endfor %}
+  </div>
+  <form method="post" class="terminal-form" aria-label="Enviar comando ao terminal simulado">
+    <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+    <label for="resposta"><strong>Digite o comando aqui</strong> no {{ fyd_terminal.nome }}. Prompt: {{ fyd_terminal.prompt }}</label>
+    <div class="terminal-entrada">
+      <span class="prompt" aria-hidden="true">{{ fyd_terminal.prompt }}</span>
+      <input id="resposta" name="resposta" type="text" required maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="terminal-ajuda">
+      <span class="cursor" aria-hidden="true"></span>
+    </div>
+    <p id="terminal-ajuda">Aperte Enter ou Enviar. A resposta é conferida no servidor e nunca executada.</p>
+    <button type="submit" class="grande">Enviar comando</button>
+    <button type="button" data-ouvir="terminal">Ouvir saída do terminal</button>
+  </form>
+</section>
+
+<details id="dica">
+  <summary>Dica passo a passo (abra se precisar)</summary>
+  <p>{{ fyd_ex.dica }}</p>
+</details>
+
+{% if fyd_video %}
+<section class="video-exercicio" id="video" aria-labelledby="video-titulo">
+  <h2 id="video-titulo">{{ fyd_ex.video_titulo or 'Vídeo de apoio' }}</h2>
+  {% if fyd_ex.video_descricao %}<p>{{ fyd_ex.video_descricao }}</p>{% endif %}
+  <div class="video-caixa">
+    {% if fyd_video.tipo == 'iframe' %}
+    <iframe src="{{ fyd_video.src }}" title="{{ fyd_ex.video_titulo or 'Vídeo de apoio do exercício' }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    {% else %}
+    <video controls preload="metadata" src="{{ fyd_video.src }}"></video>
+    {% endif %}
+  </div>
+  <p>O vídeo não começa sozinho. Aperte o play quando quiser.</p>
+  {% if fyd_ex.video_transcricao %}
+  <details open>
+    <summary>Transcrição e resumo do vídeo</summary>
+    <p>{{ fyd_ex.video_transcricao }}</p>
+  </details>
+  <p><button type="button" data-ouvir="video">Ouvir resumo do vídeo</button></p>
+  {% endif %}
+</section>
+{% endif %}
+
+<p class="aviso-conduta"><strong>Estudo e defesa:</strong> exercício simulado para fins de estudo. Não é ensino para hackear. Só laboratório ou sistema próprio/autorizado, com consentimento.</p>
+<p><a href="{{ url_for('fyd_painel') }}">Voltar ao painel e continuar de onde parei</a></p>
+{% endblock %}

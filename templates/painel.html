@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="painel-topo">
+  <div>
+    <p class="olho">FydelisLab {{ fyd_versao }} · {{ fyd_total_modulos }} módulos · {{ fyd_total_exercicios }} exercícios</p>
+    <h1>Olá, {{ fyd_usuario.nome }}</h1>
+    <p class="subtitulo">Formação em pentest autorizado e defesa, em laboratório simulado e com consentimento. Básico, Intermediário e Avançado separados: só avança quem conclui e merece.</p>
+  </div>
+  <div class="nota-cartao" aria-live="polite">
+    <p class="nota-rotulo">Nota de desempenho</p>
+    <p class="nota-valor">{{ fyd_resumo.nota|fyd_nota }}<span> / 10</span></p>
+    <p><strong>Progresso:</strong> {{ fyd_resumo.concluidos }}/{{ fyd_resumo.total }} exercícios ({{ fyd_resumo.percentual }}%) ·
+       <strong>{{ fyd_resumo.xp_total }} XP</strong> ·
+       <strong>{{ fyd_certificados|length }}</strong> certificado(s)</p>
+    {% if fyd_resumo.concluidos %}<p class="feito"><strong>Parabéns pelo avanço: {{ fyd_resumo.concluidos }} exercício(s) e {{ fyd_resumo.xp_total }} XP já são seus.</strong></p>{% endif %}
+    <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="{{ fyd_resumo.percentual }}"
+         aria-label="Progresso geral: {{ fyd_resumo.percentual }} por cento">
+      <span style="width:{{ fyd_resumo.percentual }}%"></span>
+    </div>
+    <p class="nota-explicacao">Nota de desempenho é simples: acertos divididos pelas tentativas no que você já fez. Progresso é outra conta: quanto do laboratório inteiro você já fez. Um não castiga o outro.</p>
+  </div>
+</div>
+
+<section class="retomada" aria-labelledby="retomada-titulo">
+  <div class="retomada-texto">
+    <h2 id="retomada-titulo">Continue de onde parou</h2>
+    {% if fyd_resumo.atual %}
+    <p><span class="selo">{{ fyd_resumo.atual.nivel }}</span>
+       <strong>{{ fyd_resumo.atual.modulo }}</strong><br>
+       Exercício {{ fyd_resumo.atual.posicao_nivel }} de {{ fyd_resumo.atual.total_nivel }} do nível:
+       <strong>{{ fyd_resumo.atual.exercicio.titulo }}</strong></p>
+    {% else %}
+    <p><strong>Você concluiu todos os exercícios ativos. Parabéns!</strong></p>
+    {% endif %}
+    <p class="recomendacao" aria-live="polite">{{ fyd_resumo.recomendacao }}</p>
+  </div>
+  <div class="retomada-acoes">
+    {% if fyd_resumo.atual %}
+    <a class="botao grande" href="{{ url_for('fyd_exercicio', fyd_exercicio_id=fyd_resumo.atual.exercicio.id) }}">Continuar de onde parei</a>
+    {% else %}
+    <a class="botao grande" href="{{ url_for('fyd_certificados') }}">Ver meus certificados</a>
+    <a class="botao grande secundario" href="{{ url_for('fyd_badge') }}">Compartilhar meu badge</a>
+    {% endif %}
+    <button type="button" data-ouvir="conteudo">Ouvir nota, progresso e onde parei</button>
+  </div>
+</section>
+
+{% if fyd_resumo.revisao %}
+<section class="revisao" aria-labelledby="revisao-titulo">
+  <h2 id="revisao-titulo">Revisão opcional</h2><p>Revisar não trava seu avanço. Continue pelo próximo exercício quando quiser.</p>
+  <div class="chips">
+    {% for ex in fyd_resumo.revisao %}
+    <a class="chip" href="{{ url_for('fyd_exercicio', fyd_exercicio_id=ex.id) }}">Revisar se quiser: {{ ex.titulo }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section aria-labelledby="niveis-titulo">
+  <h2 id="niveis-titulo">Nota e progresso por nível</h2>
+  <div class="cartoes niveis">
+  {% for nivel in fyd_resumo.niveis %}
+    <article class="cartao nivel-cartao">
+      <p class="olho">Nível</p>
+      <h3>{{ nivel.dificuldade.nome }}</h3>
+      <p class="nivel-nota">{{ nivel.nota|fyd_nota }}<span> / 10</span></p>
+      <p>Nota de desempenho acima · Progresso: {{ nivel.concluidos }} de {{ nivel.total }} exercícios ({{ nivel.percentual }}%) · {{ nivel.xp }} XP</p>
+      {% if nivel.desbloqueado %}<p class="feito"><strong>Nível desbloqueado.</strong> Para abrir o próximo: concluir os obrigatórios com nota de pelo menos {{ nivel.nota_minima|fyd_nota }}.</p>
+      {% else %}<p><strong>Nível bloqueado.</strong> {{ nivel.falta }}</p>{% endif %}
+      <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="{{ nivel.percentual }}"
+           aria-label="Progresso do nível {{ nivel.dificuldade.nome }}: {{ nivel.percentual }} por cento">
+        <span style="width:{{ nivel.percentual }}%"></span>
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="modulos-titulo">
+  <div class="secao-cabeca">
+    <div>
+      <h2 id="modulos-titulo">Módulos e trilhas</h2>
+      <p>{{ fyd_cards|length }} módulo(s) na tela · {{ fyd_total_modulos }} módulos e
+         {{ fyd_total_exercicios }} exercícios no laboratório.</p>
+    </div>
+  </div>
+  <form class="filtros" method="get" action="{{ url_for('fyd_painel') }}" aria-label="Buscar e filtrar módulos">
+    <div>
+      <label for="filtro-q">Buscar</label>
+      <input id="filtro-q" name="q" type="search" value="{{ fyd_busca }}"
+             placeholder="Ex.: redes, PowerShell, intruso">
+    </div>
+    <div>
+      <label for="filtro-trilha">Trilha</label>
+      <select id="filtro-trilha" name="trilha">
+        <option value="">Todas</option>
+        {% for trilha in fyd_resumo.trilhas %}
+        <option value="{{ trilha }}" {% if fyd_trilha_sel == trilha %}selected{% endif %}>{{ trilha }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="filtro-nivel">Nível</label>
+      <select id="filtro-nivel" name="nivel">
+        <option value="">Todos</option>
+        {% for d in fyd_dificuldades %}
+        <option value="{{ d.nome }}" {% if fyd_nivel_sel == d.nome %}selected{% endif %}>{{ d.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="filtro-estado">Estado</label>
+      <select id="filtro-estado" name="estado">
+        <option value="">Todos</option>
+        <option value="a-comecar" {% if fyd_estado_sel == 'a-comecar' %}selected{% endif %}>A começar</option>
+        <option value="em-andamento" {% if fyd_estado_sel == 'em-andamento' %}selected{% endif %}>Em andamento</option>
+        <option value="concluido" {% if fyd_estado_sel == 'concluido' %}selected{% endif %}>Concluído</option>
+      </select>
+    </div>
+    <button type="submit">Filtrar</button>
+    <a class="botao secundario" href="{{ url_for('fyd_painel') }}">Limpar</a>
+  </form>
+
+  {% for secao in fyd_secoes_nivel %}
+  <section class="secao-nivel" id="nivel-{{ secao.dificuldade.nome|lower }}" aria-labelledby="nivel-titulo-{{ secao.dificuldade.ordem }}">
+    <div class="secao-cabeca"><div><p class="olho">Nível {{ secao.dificuldade.ordem }} de 3</p><h3 id="nivel-titulo-{{ secao.dificuldade.ordem }}">{{ secao.dificuldade.nome }}</h3><p>Nota de desempenho {{ secao.nota|fyd_nota }}/10 · Progresso {{ secao.concluidos }}/{{ secao.total }} ({{ secao.percentual }}%) · {{ secao.xp }} XP</p></div><button type="button" data-ouvir="nivel-{{ secao.dificuldade.nome|lower }}">Ouvir nível {{ secao.dificuldade.nome }}</button></div>
+    {% if not secao.desbloqueado %}<p class="nivel-bloqueado"><strong>Bloqueado por enquanto.</strong> {{ secao.falta }} Os módulos deste nível abrem quando você merecer a próxima etapa.</p>
+    {% elif secao.cards %}
+  <div class="grade-modulos">
+    {% for card in secao.cards %}
+    <article class="modulo-card estado-{{ card.estado }}" aria-labelledby="mod-{{ card.modulo.id }}">
+      <div class="modulo-cabeca">
+        <span class="icone-trilha" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M4 17l6-6-6-6M12 19h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <p class="olho">{{ card.modulo.trilha or 'Geral' }} · {{ card.nivel }}</p>
+          <h3 id="mod-{{ card.modulo.id }}">{{ card.modulo.titulo }}</h3>
+        </div>
+        <span class="estado-selo">
+          {% if card.estado == 'concluido' %}Concluído{% elif card.estado == 'em-andamento' %}Em andamento{% else %}A começar{% endif %}
+        </span>
+      </div>
+      <p>{{ card.modulo.descricao }}</p>
+      <p><strong>{{ card.concluidos }}/{{ card.total }}</strong> exercícios · {{ card.percentual }}% · nota do módulo {{ card.nota|fyd_nota }}/10</p>{% if not card.desbloqueado %}<p><strong>Módulo bloqueado.</strong> {{ card.falta }}</p>{% endif %}
+      <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="{{ card.percentual }}"
+           aria-label="Progresso de {{ card.modulo.titulo }}: {{ card.percentual }} por cento">
+        <span style="width:{{ card.percentual }}%"></span>
+      </div>
+      <details>
+        <summary>Ver exercícios do módulo</summary>
+        <ol class="lista-exercicios">
+          {% for ex in card.exercicios %}
+          <li>
+            <a href="{{ url_for('fyd_exercicio', fyd_exercicio_id=ex.id) }}">{{ ex.titulo }}</a>
+            <span>{{ ex.xp }} XP</span>
+            {% if ex.id in fyd_feitos %}<strong class="feito">concluído</strong>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </details>
+      {% if card.proximo %}
+      <a class="botao" href="{{ url_for('fyd_exercicio', fyd_exercicio_id=card.proximo.id) }}">
+        {% if card.concluidos %}Continuar módulo{% else %}Começar módulo{% endif %}</a>
+      {% else %}
+      <p class="feito"><strong>Módulo concluído.</strong></p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+    {% else %}
+    <p class="vazio">Nenhum módulo deste nível bate com essa busca/filtro.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</section>
+{% endblock %}

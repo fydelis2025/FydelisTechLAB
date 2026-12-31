@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Gerenciar usuário{% endblock %}
+{% block conteudo %}
+<p class="olho">Administração · usuário</p>
+<h1>{{ fyd_item.usuario.nome }}</h1>
+<p class="subtitulo">{{ fyd_item.usuario.email }} · papel {{ fyd_item.usuario.papel }} ·
+status {{ fyd_item.usuario.status or 'ativo' }} · nota {{ fyd_item.resumo.nota|fyd_nota }}/10 ·
+{{ fyd_item.resumo.xp_total }} XP · {{ fyd_item.resumo.concluidos }}/{{ fyd_item.resumo.total }} exercícios ·
+{{ fyd_item.certificados|length }} certificado(s)</p>
+<p><button type="button" data-ouvir="conteudo">Ouvir dados do usuário</button></p>
+{% if fyd_item.usuario.motivo_bloqueio %}<p class="mensagem aviso">Bloqueio: {{ fyd_item.usuario.motivo_bloqueio }}</p>{% endif %}
+
+<section class="admin-bloco" aria-labelledby="acoes-usuario">
+<h2 id="acoes-usuario">Ações de controle</h2>
+<p>Toda ação fica na auditoria: quem fez, o quê, quando e o alvo.</p>
+<form method="post" class="formulario largo"
+      action="{{ url_for('fyd_admin_usuario_acao', fyd_usuario_id=fyd_item.usuario.id) }}">
+  <input type="hidden" name="fyd_csrf" value="{{ fyd_csrf }}">
+  <label for="acao">Ação</label>
+  <select id="acao" name="acao" required>
+    <option value="promover">Promover a administrador</option>
+    <option value="rebaixar">Rebaixar para aluno</option>
+    <option value="bloquear">Bloquear conta e encerrar sessões</option>
+    <option value="desbloquear">Desbloquear conta</option>
+    <option value="remover">Remover usuário (anonimizar e revogar certificados)</option>
+  </select>
+  <label for="motivo">Motivo (obrigatório para bloquear/remover)</label>
+  <input id="motivo" name="motivo" type="text" maxlength="300">
+  <label for="confirmacao">Confirmação forte para remover: digite REMOVER</label>
+  <input id="confirmacao" name="confirmacao" type="text" autocomplete="off">
+  <button type="submit" class="grande">Executar ação registrada</button>
+</form>
+{% if fyd_item.usuario.papel == 'admin' and fyd_total_admins <= 1 %}
+<p class="mensagem aviso">Este é o último administrador ativo: rebaixar, bloquear e remover estão protegidos.</p>
+{% endif %}
+</section>
+
+<section class="admin-bloco" aria-labelledby="certs-usuario">
+<h2 id="certs-usuario">Certificados</h2>
+{% for c in fyd_item.certificados %}
+<p>{{ c.codigo }} · origem {{ c.origem or 'automatico' }}{% if c.revogado_em %} · <strong>revogado</strong>{% endif %}
+· <a href="{{ url_for('fyd_verificar', codigo=c.codigo) }}">verificar</a></p>
+{% else %}<p>Nenhum certificado.</p>{% endfor %}
+</section>
+
+<section class="admin-bloco" aria-labelledby="eventos-usuario">
+<h2 id="eventos-usuario">Eventos recentes deste usuário</h2>
+<table class="tabela">
+<thead><tr><th scope="col">Quando</th><th scope="col">Tipo</th><th scope="col">IP</th><th scope="col">Detalhe</th></tr></thead>
+<tbody>
+{% for e in fyd_eventos %}
+<tr><td>{{ e.criado_em }}</td><td>{{ e.tipo }}</td><td>{{ e.ip }}</td><td>{{ e.detalhe }}</td></tr>
+{% else %}<tr><td colspan="4">Sem eventos.</td></tr>{% endfor %}
+</tbody></table>
+</section>
+<p><a href="{{ url_for('fyd_admin_usuarios') }}">Voltar aos usuários</a></p>
+{% endblock %}
